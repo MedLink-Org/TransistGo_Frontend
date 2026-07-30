@@ -63,3 +63,19 @@ export const cancelTicket = async (ticketId) => {
     const response = await api.delete(`/api/ticket/${ticketId}`);
     return response.data;
 };
+
+
+export const getMyTrips = async () => {
+    const res = await api.get('/api/trips/mine');
+    return res.data;
+};
+
+export const updateTripStatus = async (tripId, status) => {
+    const res = await api.patch(`/api/trips/${tripId}/status`, { status });
+    return res.data;
+};
+
+export const getTripPassengers = async (tripId) => {
+    const res = await api.get(`/api/trips/${tripId}/passengers`);
+    return res.data;
+};
