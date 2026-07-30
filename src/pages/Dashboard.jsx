@@ -1,0 +1,235 @@
+import { useState, useEffect } from "react";
+import { Menu, Bus, Clock, Ticket, LogOut, MapPin, CheckCircle, X, LayoutGrid, User } from "lucide-react";
+import { toast } from "sonner";
+import { useAuth } from "./AuthContext.jsx";
+import { getTrips, bookTicket, getMyTickets, cancelTicket } from "../api/axios.js";
+
+function Dashboard() {
+     const { logout, role } = useAuth();
+    const [tab, setTab] = useState("trips");
+    const [trips, setTrips] = useState([]);
+    const [tickets, setTickets] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [bookingId, setBookingId] = useState(null);
+    const [cancelingId, setCancelingId] = useState(null);
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const loadTrips = async () => {
+        try {
+            const data = await getTrips();
+            setTrips(data);
+        } catch {
+            toast.error("Could not load trips");
+        }
+    };
+
+    const loadTickets = async () => {
+        try {
+            const data = await getMyTickets();
+            setTickets(data);
+        } catch {
+            toast.error("Could not load your tickets");
+        }
+    };
+
+    useEffect(() => {
+        setLoading(true);
+        Promise.all([loadTrips(), loadTickets()]).finally(() => setLoading(false));
+    }, []);
+
+    const handleBook = async (tripId) => {
+        try {
+            setBookingId(tripId);
+            await bookTicket(tripId);
+            toast.success("Ticket booked!");
+            await loadTickets();
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Booking failed");
+        } finally {
+            setBookingId(null);
+        }
+    };
+
+    const handleCancel = async (ticketId) => {
+        try {
+            setCancelingId(ticketId);
+            await cancelTicket(ticketId);
+            toast.success("Ticket canceled");
+            setTickets((prev) => prev.filter((t) => t.id !== ticketId));
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Could not cancel ticket");
+        } finally {
+            setCancelingId(null);
+        }
+    };
+
+    const formatDate = (iso) =>
+        new Date(iso).toLocaleString(undefined, {
+            weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+        });
+
+    const navItems = [
+        { key: "trips", label: "Available Trips", icon: LayoutGrid },
+        { key: "tickets", label: "My Tickets", icon: Ticket },
+    ];
+
+    return (
+        <div className="min-h-screen bg-gray-50 flex">
+            {/* Sidebar */}
+            <div className="md:hidden fixed top-0 left-0 right-0 bg-white border-b border-gray-200 flex items-center justify-between px-4 py-3 z-30">
+                <div className="flex items-center gap-2">
+                    <div className="bg-teal-600 p-1.5 rounded-lg">
+                        <Bus className="w-4 h-4 text-white" />
+                    </div>
+                    <h1 className="text-base font-bold text-gray-800">Transit<span className="text-teal-600">Go</span></h1>
+                </div>
+                <button onClick={() => setSidebarOpen(true)} className="text-gray-600">
+                    <Menu className="w-6 h-6" />
+                </button>
+            </div>
+
+            {/* Overlay — only shows when sidebar is open on mobile */}
+            {sidebarOpen && (
+                <div
+                    className="md:hidden fixed inset-0 bg-black/40 z-40"
+                    onClick={() => setSidebarOpen(false)}
+                />
+            )}
+
+            {/* Sidebar */}
+            <aside
+                className={`w-64 bg-white border-r border-gray-200 flex flex-col shrink-0 fixed md:static inset-y-0 left-0 z-50
+                transform transition-transform duration-200 ease-in-out
+                ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
+            >
+                <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200">
+                    <div className="flex items-center gap-2">
+                        <div className="bg-teal-600 p-2 rounded-lg">
+                            <Bus className="w-5 h-5 text-white" />
+                        </div>
+                        <h1 className="text-lg font-bold text-gray-800">Transit<span className="text-teal-600">Go</span></h1>
+                    </div>
+                    <button onClick={() => setSidebarOpen(false)} className="md:hidden text-gray-400">
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+
+                <nav className="flex-1 px-3 py-4 space-y-1">
+                    {navItems.map(({ key, label, icon: Icon }) => (
+                        <button
+                            key={key}
+                            onClick={() => { setTab(key); setSidebarOpen(false); }}
+                            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                                tab === key ? "bg-teal-50 text-teal-700" : "text-gray-600 hover:bg-gray-50"
+                            }`}
+                        >
+                            <Icon className="w-4 h-4" />
+                            {label}
+                            {key === "tickets" && tickets.length > 0 && (
+                                <span className="ml-auto bg-teal-600 text-white text-xs rounded-full px-2 py-0.5">
+                                    {tickets.length}
+                                </span>
+                            )}
+                        </button>
+                    ))}
+                </nav>
+
+                <div className="px-3 py-4 border-t border-gray-200 space-y-1">
+                    <div className="flex items-center gap-3 px-3 py-2 text-sm text-gray-500">
+                        <User className="w-4 h-4" />
+                        <span className="capitalize">{role}</span>
+                    </div>
+                    <button
+                        onClick={logout}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-red-50 hover:text-red-600 transition-colors"
+                    >
+                        <LogOut className="w-4 h-4" /> Logout
+                    </button>
+                </div>
+            </aside>
+
+          
+            <main className="flex-1 px-6 py-6 max-w-3xl">
+                <h2 className="text-xl font-bold text-gray-800 mb-6">
+                    {tab === "trips" ? "Available Trips" : "My Tickets"}
+                </h2>
+
+                {loading ? (
+                    <p className="text-gray-400 text-sm">Loading...</p>
+                ) : tab === "trips" ? (
+                    <div className="space-y-3">
+                        {trips.length === 0 && <p className="text-gray-400 text-sm">No trips scheduled yet.</p>}
+                        {trips.map((trip) => (
+                            <div key={trip.id} className="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between">
+                                <div>
+                                    <p className="font-semibold text-gray-800">{trip.route_name}</p>
+                                    <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
+                                        <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {formatDate(trip.departure_time)}</span>
+                                        {trip.plate_number && (
+                                            <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {trip.plate_number}</span>
+                                        )}
+                                    </div>
+                                    <span className={`inline-block mt-2 text-xs px-2 py-0.5 rounded-full font-medium ${
+                                        trip.status === "scheduled" ? "bg-blue-50 text-blue-600" :
+                                        trip.status === "in_transit" ? "bg-yellow-50 text-yellow-700" :
+                                        trip.status === "completed" ? "bg-gray-100 text-gray-500" :
+                                        "bg-red-50 text-red-600"
+                                    }`}>
+                                        {trip.status}
+                                    </span>
+                                </div>
+                                <button
+                                    onClick={() => handleBook(trip.id)}
+                                    disabled={bookingId === trip.id || trip.status !== "scheduled"}
+                                    className="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2 rounded-lg disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors shrink-0"
+                                >
+                                    {bookingId === trip.id ? "Booking..." : "Book"}
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="space-y-3">
+                        {tickets.length === 0 && <p className="text-gray-400 text-sm">You haven't booked any tickets yet.</p>}
+                        {tickets.map((ticket) => (
+                            <div key={ticket.id} className="bg-white rounded-xl border border-gray-200 p-4">
+                                <div className="flex items-center justify-between mb-2">
+                                    <p className="font-semibold text-gray-800 flex items-center gap-2">
+                                        <Ticket className="w-4 h-4 text-teal-600" /> {ticket.route_name}
+                                    </p>
+                                    {ticket.boarding_status === "boarded" && (
+                                        <span className="flex items-center gap-1 text-xs text-teal-600 font-medium">
+                                            <CheckCircle className="w-3.5 h-3.5" /> Boarded
+                                        </span>
+                                    )}
+                                </div>
+                                <p className="text-xs text-gray-500 mb-2">{formatDate(ticket.departure_time)}</p>
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                                            ticket.payment_status === "paid" ? "bg-teal-50 text-teal-600" : "bg-yellow-50 text-yellow-700"
+                                        }`}>
+                                            {ticket.payment_status}
+                                        </span>
+                                        <span className="text-xs text-gray-400 font-mono">{ticket.qr_code.slice(0, 12)}...</span>
+                                    </div>
+                                    {ticket.boarding_status !== "boarded" && (
+                                        <button
+                                            onClick={() => handleCancel(ticket.id)}
+                                            disabled={cancelingId === ticket.id}
+                                            className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700 font-medium disabled:opacity-50"
+                                        >
+                                            <X className="w-3.5 h-3.5" />
+                                            {cancelingId === ticket.id ? "Canceling..." : "Cancel"}
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </main>
+        </div>
+    );
+}
+
+export default Dashboard;
