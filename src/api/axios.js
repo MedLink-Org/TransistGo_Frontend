@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "http://localhost:5000", // swap to your deployed backend URL later
+    baseURL: "https://transist-go-backend-git-main-jenissi-ezichis-projects.vercel.app", // swap to your deployed backend URL later
     headers: { 'Content-Type': 'application/json' }
 });
 
