@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "https://transistgo-backend.onrender.com", // swap to your deployed backend URL later
+    baseURL: "https://transistgo-backend.onrender.com", // "https://transistgo-backend.onrender.com"
     headers: { 'Content-Type': 'application/json' }
 });
 
@@ -49,11 +49,6 @@ export const getTrips = async () => {
     return response.data;
 };
 
-export const bookTicket = async (trip_id) => {
-    const response = await api.post("/api/ticket", { trip_id });
-    return response.data;
-};
-
 export const getMyTickets = async () => {
     const response = await api.get("/api/ticket/mine");
     return response.data;
@@ -65,17 +60,24 @@ export const cancelTicket = async (ticketId) => {
 };
 
 
+
+
+export const bookTicket = async (trip_id, seat_count, boarding_stop) => {
+    const response = await api.post("/api/ticket", { trip_id, seat_count, boarding_stop });
+    return response.data;
+};
+
 export const getMyTrips = async () => {
-    const res = await api.get('/api/trips/mine');
-    return res.data;
+    const response = await api.get("api/trips/mine");
+    return response.data;
 };
 
 export const updateTripStatus = async (tripId, status) => {
-    const res = await api.patch(`/api/trips/${tripId}/status`, { status });
-    return res.data;
+    const response = await api.patch(`/api/trips/${tripId}/status`, { status });
+    return response.data;
 };
 
 export const getTripPassengers = async (tripId) => {
-    const res = await api.get(`/api/trips/${tripId}/passengers`);
-    return res.data;
+    const response = await api.get(`/api/tickets/trip/${tripId}`);
+    return response.data;
 };

@@ -45,7 +45,7 @@ export const Login = () => {
             setLoading(true);
             const data = await loginUser(email, password);
 
-            login(data.token, data.user.role, rememberMe);
+            login(data.token, data.user.role, data.user, rememberMe);
             toast.success('Logged in successfully!');
 
             const redirectMap = { admin: "/admin", driver: "/driver", passenger: "/dashboard" };

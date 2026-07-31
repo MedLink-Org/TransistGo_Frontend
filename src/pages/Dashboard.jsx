@@ -5,7 +5,10 @@ import { useAuth } from "./AuthContext.jsx";
 import { getTrips, bookTicket, getMyTickets, cancelTicket } from "../api/axios.js";
 
 function Dashboard() {
-     const { logout, role } = useAuth();
+  const [bookingTrip, setBookingTrip] = useState(null); 
+const [seatCount, setSeatCount] = useState(1);
+const [boardingStop, setBoardingStop] = useState("");
+    const { logout, role, user } = useAuth();
     const [tab, setTab] = useState("trips");
     const [trips, setTrips] = useState([]);
     const [tickets, setTickets] = useState([]);
@@ -36,19 +39,25 @@ function Dashboard() {
         Promise.all([loadTrips(), loadTickets()]).finally(() => setLoading(false));
     }, []);
 
-    const handleBook = async (tripId) => {
-        try {
-            setBookingId(tripId);
-            await bookTicket(tripId);
-            toast.success("Ticket booked!");
-            await loadTickets();
-        } catch (err) {
-            toast.error(err.response?.data?.message || "Booking failed");
-        } finally {
-            setBookingId(null);
-        }
-    };
+   const openBookingModal = (trip) => {
+    setBookingTrip(trip);
+    setSeatCount(1);
+    setBoardingStop("");
+};
 
+const confirmBooking = async () => {
+    try {
+        setBookingId(bookingTrip.id);
+        await bookTicket(bookingTrip.id, seatCount, boardingStop || null);
+        toast.success(`${seatCount} ticket${seatCount > 1 ? "s" : ""} booked!`);
+        await loadTickets();
+        setBookingTrip(null);
+    } catch (err) {
+        toast.error(err.response?.data?.message || "Booking failed");
+    } finally {
+        setBookingId(null);
+    }
+};
     const handleCancel = async (ticketId) => {
         try {
             setCancelingId(ticketId);
@@ -150,12 +159,26 @@ function Dashboard() {
           
             <main className="flex-1 px-6 py-6 max-w-3xl">
                 <h2 className="text-xl font-bold text-gray-800 mb-6">
-                    {tab === "trips" ? "Available Trips" : "My Tickets"}
+                    {tab === "trips" ? "Available Trips" : tab === "tickets" ? "My Tickets" : "Profile"}
                 </h2>
-
+                <div className="bg-white rounded-xl border border-gray-200 p-6  mb-4">
+                    <div className="flex items-center gap-3 mb-4">
+                        <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center">
+                            <User className="w-6 h-6 text-teal-600" />
+                        </div>
+                        <div>
+                            <p className="font-semibold text-gray-800">{user?.name}</p>
+                            <p className="text-xs text-gray-500">{user?.email}</p>
+                        </div>
+                    </div>
+                    <span className="inline-block text-xs px-2 py-0.5 rounded-full font-medium bg-teal-50 text-teal-600 capitalize">
+                            {role}
+                        </span>
+                </div>
                 {loading ? (
                     <p className="text-gray-400 text-sm">Loading...</p>
                 ) : tab === "trips" ? (
+
                     <div className="space-y-3">
                         {trips.length === 0 && <p className="text-gray-400 text-sm">No trips scheduled yet.</p>}
                         {trips.map((trip) => (
@@ -178,19 +201,20 @@ function Dashboard() {
                                     </span>
                                 </div>
                                 <button
-                                    onClick={() => handleBook(trip.id)}
-                                    disabled={bookingId === trip.id || trip.status !== "scheduled"}
-                                    className="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2 rounded-lg disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors shrink-0"
-                                >
-                                    {bookingId === trip.id ? "Booking..." : "Book"}
-                                </button>
+    onClick={() => openBookingModal(trip)}
+    disabled={trip.status !== "scheduled"}
+    className="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2 rounded-lg disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors shrink-0"
+>
+    Book
+</button>
                             </div>
                         ))}
                     </div>
-                ) : (
+
+                ) :  (
                     <div className="space-y-3">
-                        {tickets.length === 0 && <p className="text-gray-400 text-sm">You haven't booked any tickets yet.</p>}
-                        {tickets.map((ticket) => (
+                {tickets.length === 0 && <p className="text-gray-400 text-sm">You haven't booked any tickets yet.</p>}
+                {tickets.map((ticket) => (
                             <div key={ticket.id} className="bg-white rounded-xl border border-gray-200 p-4">
                                 <div className="flex items-center justify-between mb-2">
                                     <p className="font-semibold text-gray-800 flex items-center gap-2">
@@ -228,6 +252,63 @@ function Dashboard() {
                     </div>
                 )}
             </main>
+            {bookingTrip && (
+    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-xl w-full max-w-sm p-6">
+            <h3 className="text-lg font-bold text-gray-800 mb-1">{bookingTrip.route_name}</h3>
+            <p className="text-xs text-gray-500 mb-5">{formatDate(bookingTrip.departure_time)}</p>
+
+            <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">
+                Number of seats
+            </label>
+            <div className="flex items-center gap-3 mb-4">
+                <button
+                    onClick={() => setSeatCount((n) => Math.max(1, n - 1))}
+                    className="w-8 h-8 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50"
+                >-</button>
+                <span className="w-6 text-center font-semibold">{seatCount}</span>
+                <button
+                    onClick={() => setSeatCount((n) => n + 1)}
+                    className="w-8 h-8 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50"
+                >+</button>
+            </div>
+
+            {Array.isArray(bookingTrip.stops) && bookingTrip.stops.length > 0 && (
+                <>
+                    <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">
+                        Boarding stop
+                    </label>
+                    <select
+                        value={boardingStop}
+                        onChange={(e) => setBoardingStop(e.target.value)}
+                        className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm mb-5 outline-none focus:ring-2 focus:ring-teal-500"
+                    >
+                        <option value="">Route start</option>
+                        {bookingTrip.stops.map((stop, i) => (
+                            <option key={i} value={stop.name || stop}>{stop.name || stop}</option>
+                        ))}
+                    </select>
+                </>
+            )}
+
+            <div className="flex gap-2">
+                <button
+                    onClick={() => setBookingTrip(null)}
+                    className="flex-1 py-2.5 rounded-lg border border-gray-200 text-gray-600 text-sm font-semibold hover:bg-gray-50"
+                >
+                    Cancel
+                </button>
+                <button
+                    onClick={confirmBooking}
+                    disabled={bookingId === bookingTrip.id}
+                    className="flex-1 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold disabled:bg-gray-300"
+                >
+                    {bookingId === bookingTrip.id ? "Booking..." : "Confirm"}
+                </button>
+            </div>
+        </div>
+    </div>
+)}
         </div>
     );
 }

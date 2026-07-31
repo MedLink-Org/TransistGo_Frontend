@@ -56,7 +56,7 @@ function Register() {
             setLoading(true);
             const data = await registerUser(name, email, password, role);
 
-            register(data.token, data.user.role);
+            register(data.token, data.user.role, data.user);
             toast.success("Account created successfully!");
 
             const redirectMap = { admin: "/admin", driver: "/driver", passenger: "/dashboard" };

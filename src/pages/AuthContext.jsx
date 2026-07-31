@@ -16,10 +16,15 @@ function getStoredToken() {
 function getStoredRole() {
     return localStorage.getItem("role") || sessionStorage.getItem("role") || null;
 }
+function getStoredUser() {
+    const raw = localStorage.getItem("user") || sessionStorage.getItem("user");
+    return raw ? JSON.parse(raw) : null;
+}
 
 export const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(getStoredToken());
     const [role, setRole] = useState(getStoredRole());
+    const [user, setUser] = useState(getStoredUser());
     const logoutTimer = useRef(null);
 
     const scheduleAutoLogout = (currentToken) => {
@@ -42,34 +47,41 @@ export const AuthProvider = ({ children }) => {
         };
     }, []);
 
-    const login = (newToken, newRole, rememberMe = false) => {
+    const login = (newToken, newRole, newUser, rememberMe = false) => {
         const storage = rememberMe ? localStorage : sessionStorage;
         storage.setItem("token", newToken);
         storage.setItem("role", newRole);
+        storage.setItem("user", JSON.stringify(newUser));
         setToken(newToken);
         setRole(newRole);
+        setUser(newUser);
         scheduleAutoLogout(newToken);
     };
 
-    const register = (newToken, newRole) => {
+    const register = (newToken, newRole, newUser) => {
         localStorage.setItem("token", newToken);
         localStorage.setItem("role", newRole);
+        localStorage.setItem("user", JSON.stringify(newUser));
         setToken(newToken);
         setRole(newRole);
+        setUser(newUser);
         scheduleAutoLogout(newToken);
     };
 
     const logout = () => {
         sessionStorage.removeItem("token");
         sessionStorage.removeItem("role");
+        sessionStorage.removeItem("user");
         localStorage.removeItem("token");
         localStorage.removeItem("role");
+        localStorage.removeItem("user");
         setToken(null);
         setRole(null);
+        setUser(null);
     };
 
     return (
-        <AuthContext.Provider value={{ token, role, login, logout, register }}>
+        <AuthContext.Provider value={{ token, role, user, login, logout, register }}>
             {children}
         </AuthContext.Provider>
     );

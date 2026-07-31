@@ -5,7 +5,7 @@ import { useAuth } from "./AuthContext.jsx";
 import { getMyTrips, updateTripStatus, getTripPassengers } from "../api/axios.js";
 
 function DriverDashboard() {
-    const { logout, role } = useAuth();
+    const { logout, role, user } = useAuth();
     const [trips, setTrips] = useState([]);
     const [loading, setLoading] = useState(true);
     const [updatingId, setUpdatingId] = useState(null);
@@ -153,7 +153,20 @@ function DriverDashboard() {
             {/* Main content */}
             <main className="flex-1 px-6 py-6 pt-20 md:pt-6 max-w-4xl">
                 <h2 className="text-xl font-bold text-gray-800 mb-6">My Assigned Trips</h2>
-
+                <div className="bg-white rounded-xl border border-gray-200 p-6 max-w-sm mb-4">
+                    <div className="flex items-center gap-3 mb-4">
+                        <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center">
+                            <User className="w-6 h-6 text-teal-600" />
+                        </div>
+                        <div>
+                            <p className="font-semibold text-gray-800">{user?.name}</p>
+                            <p className="text-xs text-gray-500">{user?.email}</p>
+                        </div>
+                    </div>
+                    <span className="inline-block text-xs px-2 py-0.5 rounded-full font-medium bg-teal-50 text-teal-600 capitalize">
+                            {role}
+                        </span>
+                </div>
                 {loading ? (
                     <p className="text-gray-400 text-sm">Loading...</p>
                 ) : (
