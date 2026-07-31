@@ -4,7 +4,7 @@ import Register from "./pages/Register.jsx";
 import { useAuth } from "./pages/AuthContext.jsx";
 import { Toaster } from "sonner";
 import Dashboard from "./pages/Dashboard.jsx";
-import DriverDashboard from "./pages/DriverDashboard.jsx";
+import DriverDashboard from './pages/Driver.jsx'
 
 function ProtectedRoute({ allowedRoles }) {
     const { token, role } = useAuth();
@@ -56,7 +56,6 @@ function App() {
 
 <Route element={<ProtectedRoute allowedRoles={["passenger"]} />}>
                     <Route path="/dashboard" element={<Dashboard />} />
-                  
                 </Route>
                   <Route element={<ProtectedRoute allowedRoles={["driver"]} />}>
                     <Route path="/driver" element={<DriverDashboard />} />
