@@ -174,6 +174,23 @@ const confirmBooking = async () => {
                     <span className="inline-block text-xs px-2 py-0.5 rounded-full font-medium bg-teal-50 text-teal-600 capitalize">
                             {role}
                         </span>
+                    {user?.created_at && (
+                        <span className="text-xs text-gray-400">
+                        Member since {new Date(user.created_at).toLocaleDateString(undefined, { month: "long", year: "numeric" })}
+                    </span>
+                    )}
+                    <div className="grid grid-cols-2 gap-3 m-2 ">
+                        <div className="bg-white rounded-xl border border-gray-200 p-4">
+                            <p className="text-2xl font-bold text-gray-800">{tickets.length}</p>
+                            <p className="text-xs text-gray-500">Total tickets</p>
+                        </div>
+                        <div className="bg-white rounded-xl border border-gray-200 p-4">
+                            <p className="text-2xl font-bold text-gray-800">
+                                {tickets.filter((t) => t.boarding_status === "boarded").length}
+                            </p>
+                            <p className="text-xs text-gray-500">Trips boarded</p>
+                        </div>
+                    </div>
                 </div>
                 {loading ? (
                     <p className="text-gray-400 text-sm">Loading...</p>
