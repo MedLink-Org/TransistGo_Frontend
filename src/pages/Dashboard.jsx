@@ -257,7 +257,9 @@ const confirmBooking = async () => {
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-xl w-full max-w-sm p-6">
             <h3 className="text-lg font-bold text-gray-800 mb-1">{bookingTrip.route_name}</h3>
-            <p className="text-xs text-gray-500 mb-5">{formatDate(bookingTrip.departure_time)}</p>
+            <p className="text-xs text-gray-500 mb-1">Departure Time : {formatDate(bookingTrip.departure_time)}</p>
+            <p className="text-sm font-semibold text-teal-700 mb-5">Price: ₦{Number(bookingTrip.fare).toLocaleString()}{seatCount > 1 ? `
+             × ${seatCount} = ₦${(Number(bookingTrip.fare) * seatCount).toLocaleString()}` : ""}</p>
 
             <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">
                 Number of seats
