@@ -145,6 +145,8 @@ function AdminDashboard() {
                     )}
                 </div>
 
+                {/*ROADS*/}
+
                 {loading ? (
                     <p className="text-gray-400 text-sm">Loading...</p>
                 ) : tab === "routes" ? (
@@ -157,12 +159,17 @@ function AdminDashboard() {
                                     <p className="text-xs text-gray-500">{r.origin} → {r.destination} · Price: ₦{Number(r.fare).toLocaleString()}</p>
                                 </div>
                                 <div className="flex gap-2">
-                                    <button onClick={() => openModal("route", "edit", { ...r, stops: (r.stops || []).map((s) => s.name || s).join(", ") })} className="text-gray-400 hover:text-teal-600"><Pencil className="w-4 h-4" /></button>
+                                    <button onClick={() => openModal("route", "edit", { ...r, stops: (r.stops || []).map((s) => s.name || s).join(", ") })}
+                                            className="text-gray-400 hover:text-teal-600"><Pencil className="w-4 h-4" /></button>
                                     <button onClick={() => handleDelete("route", r.id)} className="text-gray-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
                                 </div>
                             </div>
                         ))}
                     </div>
+
+                    // VEHICLE ASSIGNED
+
+
                 ) : tab === "vehicles" ? (
                     <div className="space-y-2">
                         {vehicles.length === 0 && <p className="text-gray-400 text-sm">No vehicles yet.</p>}
@@ -255,6 +262,9 @@ function AdminDashboard() {
         </div>
     );
 }
+
+
+//FORM DATA FOR ROADS
 
 function FormModal({ modal, routes, vehicles, drivers, saving, onClose, onSave }) {
     const { type, mode, data } = modal;
