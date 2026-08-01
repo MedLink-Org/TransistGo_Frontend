@@ -66,7 +66,7 @@ export const Login = () => {
                     <div className="bg-teal-600 p-2 rounded-lg">
                         <Bus className="w-6 h-6 text-white" />
                     </div>
-                    <h1 className="text-xl font-bold text-gray-800">Transist<span className="text-teal-600">Go</span></h1>
+                    <h1 className="text-xl font-bold text-gray-800">Transit<span className="text-teal-600">Go</span></h1>
                 </div>
 
                 <h2 className="text-2xl font-bold text-gray-800 mb-1">Welcome Back</h2>
