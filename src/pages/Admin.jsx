@@ -186,6 +186,9 @@ function AdminDashboard() {
                             </div>
                         ))}
                     </div>
+
+                    // Trips Created
+
                 ) : tab === "trips" ? (
                     <div className="space-y-2">
                         {trips.length === 0 && <p className="text-gray-400 text-sm">No trips yet.</p>}
@@ -205,6 +208,8 @@ function AdminDashboard() {
                         ))}
                     </div>
                 ) : (
+
+                    // USERS INFO
                     <div className="space-y-4">
                         <div className="grid grid-cols-4 gap-3">
                             <div className="bg-white rounded-xl border border-gray-200 p-4">
@@ -309,6 +314,8 @@ function FormModal({ modal, routes, vehicles, drivers, saving, onClose, onSave }
                         <input type="number" placeholder="Capacity" value={form.capacity} onChange={(e) => set("capacity", e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm" />
                     </div>
                 )}
+
+                {/*MODAL FOR TRIPS*/}
 
                 {type === "trip" && (
                     <div className="space-y-3">
