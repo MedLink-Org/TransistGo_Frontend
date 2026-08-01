@@ -176,6 +176,9 @@ function DriverDashboard() {
                 </div>
                 <div className="grid grid-cols-3 gap-3 mb-4">
                     <div className="bg-white rounded-xl border border-gray-200 p-4">
+
+                        {/*USER INFORMATION*/}
+
                         <p className="text-2xl font-bold text-gray-800">{trips.length}</p>
                         <p className="text-xs text-gray-500">Total trips</p>
                     </div>
@@ -194,6 +197,10 @@ function DriverDashboard() {
                 </div>
                 {loading ? (
                     <p className="text-gray-400 text-sm">Loading...</p>
+
+
+
+                    // TRIPS MAPPING
                 ) : (
                     <div className="space-y-3">
                         {trips.length === 0 && <p className="text-gray-400 text-sm">No trips assigned yet.</p>}
@@ -203,7 +210,7 @@ function DriverDashboard() {
                                     <div>
                                         <p className="font-semibold text-gray-800">{trip.route_name}</p>
                                         <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
-                                            <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {formatDate(trip.departure_time)}</span>
+                                            <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />Departure Time: {formatDate(trip.departure_time)}</span>
                                             {trip.plate_number && (
                                                 <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {trip.plate_number}</span>
                                             )}
