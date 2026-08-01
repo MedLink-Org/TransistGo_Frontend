@@ -78,6 +78,38 @@ export const updateTripStatus = async (tripId, status) => {
 };
 
 export const getTripPassengers = async (tripId) => {
-    const response = await api.get(`/api/tickets/trip/${tripId}`);
+    const response = await api.get(`/api/api/tickets/trip/${tripId}`);
+    return response.data;
+};
+
+//ADMIN
+
+export const getUsers = async (role) => {
+    const response = await api.get(role ? `/api/users?role=${role}` : "/users");
+    return response.data;
+};
+
+// Routes CRUD
+export const createRoute = async (data) => (await api.post("/api/routes", data)).data;
+export const updateRoute = async (id, data) => (await api.put(`/api/routes/${id}`, data)).data;
+export const deleteRoute = async (id) => (await api.delete(`/api/routes/${id}`)).data;
+
+// Vehicles CRUD
+export const createVehicle = async (data) => (await api.post("/api/vehicles", data)).data;
+export const updateVehicle = async (id, data) => (await api.put(`/api/vehicles/${id}`, data)).data;
+export const deleteVehicle = async (id) => (await api.delete(`/api/vehicles/${id}`)).data;
+
+// Trips CRUD
+export const createTrip = async (data) => (await api.post("/api/trips", data)).data;
+export const updateTrip = async (id, data) => (await api.put(`/api/trips/${id}`, data)).data;
+export const deleteTrip = async (id) => (await api.delete(`/api/trips/${id}`)).data;
+
+export const getRoutes = async () => {
+    const response = await api.get("/api/routes");
+    return response.data;
+};
+
+export const getVehicles = async () => {
+    const response = await api.get("/api/vehicles");
     return response.data;
 };

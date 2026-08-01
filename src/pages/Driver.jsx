@@ -86,7 +86,7 @@ function DriverDashboard() {
 
     return (
         <div className="min-h-screen bg-gray-50 flex">
-            {/* Mobile top bar */}
+
             <div className="md:hidden fixed top-0 left-0 right-0 bg-white border-b border-gray-200 flex items-center justify-between px-4 py-3 z-30">
                 <div className="flex items-center gap-2">
                     <div className="bg-teal-600 p-1.5 rounded-lg">
@@ -106,7 +106,7 @@ function DriverDashboard() {
                 />
             )}
 
-            {/* Sidebar */}
+
             <aside
                 className={`w-64 bg-white border-r border-gray-200 flex flex-col shrink-0 fixed md:static inset-y-0 left-0 z-50
                 transform transition-transform duration-200 ease-in-out
@@ -150,7 +150,7 @@ function DriverDashboard() {
                 </div>
             </aside>
 
-            {/* Main content */}
+
             <main className="flex-1 px-6 py-6 pt-20 md:pt-6 max-w-4xl">
                 <h2 className="text-xl font-bold text-gray-800 mb-6">My Assigned Trips</h2>
                 <div className="bg-white rounded-xl border border-gray-200 p-6 max-w-sm mb-4">
@@ -163,9 +163,34 @@ function DriverDashboard() {
                             <p className="text-xs text-gray-500">{user?.email}</p>
                         </div>
                     </div>
-                    <span className="inline-block text-xs px-2 py-0.5 rounded-full font-medium bg-teal-50 text-teal-600 capitalize">
-                            {role}
-                        </span>
+                    <div className="flex items-center gap-2">
+        <span className="inline-block text-xs px-2 py-0.5 rounded-full font-medium bg-teal-50 text-teal-600 capitalize">
+            {role}
+        </span>
+                        {user?.created_at && (
+                            <span className="text-xs text-gray-400">
+                Member since {new Date(user.created_at).toLocaleDateString(undefined, { month: "long", year: "numeric" })}
+            </span>
+                        )}
+                    </div>
+                </div>
+                <div className="grid grid-cols-3 gap-3 mb-4">
+                    <div className="bg-white rounded-xl border border-gray-200 p-4">
+                        <p className="text-2xl font-bold text-gray-800">{trips.length}</p>
+                        <p className="text-xs text-gray-500">Total trips</p>
+                    </div>
+                    <div className="bg-white rounded-xl border border-gray-200 p-4">
+                        <p className="text-2xl font-bold text-gray-800">
+                            {trips.filter((t) => t.status === "completed").length}
+                        </p>
+                        <p className="text-xs text-gray-500">Completed</p>
+                    </div>
+                    <div className="bg-white rounded-xl border border-gray-200 p-4">
+                        <p className="text-2xl font-bold text-gray-800">
+                            {trips.filter((t) => t.status === "in_transit").length}
+                        </p>
+                        <p className="text-xs text-gray-500">In transit</p>
+                    </div>
                 </div>
                 {loading ? (
                     <p className="text-gray-400 text-sm">Loading...</p>
