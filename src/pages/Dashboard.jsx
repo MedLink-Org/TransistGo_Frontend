@@ -83,7 +83,7 @@ const confirmBooking = async () => {
 
     return (
         <div className="min-h-screen bg-gray-50 flex">
-            {/* Sidebar */}
+
             <div className="md:hidden fixed top-0 left-0 right-0 bg-white border-b border-gray-200 flex items-center justify-between px-4 py-3 z-30">
                 <div className="flex items-center gap-2">
                     <div className="bg-teal-600 p-1.5 rounded-lg">
@@ -96,7 +96,7 @@ const confirmBooking = async () => {
                 </button>
             </div>
 
-            {/* Overlay — only shows when sidebar is open on mobile */}
+
             {sidebarOpen && (
                 <div
                     className="md:hidden fixed inset-0 bg-black/40 z-40"
@@ -104,7 +104,7 @@ const confirmBooking = async () => {
                 />
             )}
 
-            {/* Sidebar */}
+
             <aside
                 className={`w-64 bg-white border-r border-gray-200 flex flex-col shrink-0 fixed md:static inset-y-0 left-0 z-50
                 transform transition-transform duration-200 ease-in-out
@@ -190,6 +190,7 @@ const confirmBooking = async () => {
                                         {trip.plate_number && (
                                             <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {trip.plate_number}</span>
                                         )}
+                                        <span className="font-semibold text-teal-700">TAG: ₦{Number(trip.fare).toLocaleString()}</span>
                                     </div>
                                     <span className={`inline-block mt-2 text-xs px-2 py-0.5 rounded-full font-medium ${
                                         trip.status === "scheduled" ? "bg-blue-50 text-blue-600" :
