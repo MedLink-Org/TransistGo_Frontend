@@ -163,6 +163,10 @@ const confirmBooking = async () => {
                 </h2>
                 <div className="bg-white rounded-xl border border-gray-200 p-6  mb-4">
                     <div className="flex items-center gap-3 mb-4">
+
+                        {/*//USER INFO*/}
+
+
                         <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center">
                             <User className="w-6 h-6 text-teal-600" />
                         </div>
@@ -179,6 +183,10 @@ const confirmBooking = async () => {
                         Member since {new Date(user.created_at).toLocaleDateString(undefined, { month: "long", year: "numeric" })}
                     </span>
                     )}
+
+                    {/*END OF USER*/}
+
+
                     <div className="grid grid-cols-2 gap-3 m-2 ">
                         <div className="bg-white rounded-xl border border-gray-200 p-4">
                             <p className="text-2xl font-bold text-gray-800">{tickets.length}</p>
@@ -195,6 +203,8 @@ const confirmBooking = async () => {
                 {loading ? (
                     <p className="text-gray-400 text-sm">Loading...</p>
                 ) : tab === "trips" ? (
+
+                    // AVAILABLE TRIP
 
                     <div className="space-y-3">
                         {trips.length === 0 && <p className="text-gray-400 text-sm">No trips scheduled yet.</p>}
@@ -229,6 +239,8 @@ const confirmBooking = async () => {
                         ))}
                     </div>
 
+                    // TICKETS BOOKED
+
                 ) :  (
                     <div className="space-y-3">
                 {tickets.length === 0 && <p className="text-gray-400 text-sm">You haven't booked any tickets yet.</p>}
@@ -244,7 +256,7 @@ const confirmBooking = async () => {
                                         </span>
                                     )}
                                 </div>
-                                <p className="text-xs text-gray-500 mb-2">{formatDate(ticket.departure_time)}</p>
+                                <p className="text-xs text-gray-500 mb-2">Departure Time: {formatDate(ticket.departure_time)}</p>
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
@@ -270,6 +282,9 @@ const confirmBooking = async () => {
                     </div>
                 )}
             </main>
+
+            {/*MODAL FOR BOOKING*/}
+
             {bookingTrip && (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-xl w-full max-w-sm p-6">
