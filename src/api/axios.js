@@ -85,7 +85,7 @@ export const getTripPassengers = async (tripId) => {
 //ADMIN
 
 export const getUsers = async (role) => {
-    const response = await api.get(role ? `/api/users?role=${role}` : "/users");
+    const response = await api.get(role ? `/api/users?role=${role}` : "/api/users");
     return response.data;
 };
 

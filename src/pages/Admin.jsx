@@ -19,16 +19,17 @@ function AdminDashboard() {
     const [vehicles, setVehicles] = useState([]);
     const [trips, setTrips] = useState([]);
     const [drivers, setDrivers] = useState([]);
+    const [users, setUsers] = useState([]);
 
     const [modal, setModal] = useState(null);
     const [saving, setSaving] = useState(false);
 
     const loadAll = async () => {
         try {
-            const [r, v, t, d] = await Promise.all([
-                getRoutes(), getVehicles(), getTrips(), getUsers("driver"),
+            const [r, v, t, d, u] = await Promise.all([
+                getRoutes(), getVehicles(), getTrips(), getUsers("driver"), getUsers(),
             ]);
-            setRoutes(r); setVehicles(v); setTrips(t); setDrivers(d);
+            setRoutes(r); setVehicles(v); setTrips(t); setDrivers(d); setUsers(u);
         } catch {
             toast.error("Could not load admin data");
         }
@@ -84,6 +85,7 @@ function AdminDashboard() {
         { key: "routes", label: "Routes", icon: Route },
         { key: "vehicles", label: "Vehicles", icon: Car },
         { key: "trips", label: "Trips", icon: LayoutGrid },
+        { key: "users", label: "Users", icon: User },
     ];
 
     return (
@@ -133,12 +135,14 @@ function AdminDashboard() {
             <main className="flex-1 px-6 py-6 pt-20 md:pt-6">
                 <div className="flex items-center justify-between mb-6">
                     <h2 className="text-xl font-bold text-gray-800 capitalize">{tab}</h2>
-                    <button
-                        onClick={() => openModal(tab.slice(0, -1), "create")}
-                        className="flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
-                    >
-                        <Plus className="w-4 h-4" /> Add {tab.slice(0, -1)}
-                    </button>
+                    {tab !== "users" && (
+                        <button
+                            onClick={() => openModal(tab.slice(0, -1), "create")}
+                            className="flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+                        >
+                            <Plus className="w-4 h-4" /> Add {tab.slice(0, -1)}
+                        </button>
+                    )}
                 </div>
 
                 {loading ? (
@@ -175,7 +179,7 @@ function AdminDashboard() {
                             </div>
                         ))}
                     </div>
-                ) : (
+                ) : tab === "trips" ? (
                     <div className="space-y-2">
                         {trips.length === 0 && <p className="text-gray-400 text-sm">No trips yet.</p>}
                         {trips.map((t) => (
@@ -193,6 +197,45 @@ function AdminDashboard() {
                             </div>
                         ))}
                     </div>
+                ) : (
+                    <div className="space-y-4">
+                        <div className="grid grid-cols-4 gap-3">
+                            <div className="bg-white rounded-xl border border-gray-200 p-4">
+                                <p className="text-2xl font-bold text-gray-800">{users.length}</p>
+                                <p className="text-xs text-gray-500">Total users</p>
+                            </div>
+                            <div className="bg-white rounded-xl border border-gray-200 p-4">
+                                <p className="text-2xl font-bold text-gray-800">{users.filter((u) => u.role === "passenger").length}</p>
+                                <p className="text-xs text-gray-500">Passengers</p>
+                            </div>
+                            <div className="bg-white rounded-xl border border-gray-200 p-4">
+                                <p className="text-2xl font-bold text-gray-800">{users.filter((u) => u.role === "driver").length}</p>
+                                <p className="text-xs text-gray-500">Drivers</p>
+                            </div>
+                            <div className="bg-white rounded-xl border border-gray-200 p-4">
+                                <p className="text-2xl font-bold text-gray-800">{users.filter((u) => u.role === "admin").length}</p>
+                                <p className="text-xs text-gray-500">Admins</p>
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            {users.map((u) => (
+                                <div key={u.id} className="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between">
+                                    <div>
+                                        <p className="font-semibold text-gray-800">{u.name}</p>
+                                        <p className="text-xs text-gray-500">{u.email}</p>
+                                    </div>
+                                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium capitalize ${
+                                        u.role === "admin" ? "bg-purple-50 text-purple-600" :
+                                            u.role === "driver" ? "bg-blue-50 text-blue-600" :
+                                                "bg-teal-50 text-teal-600"
+                                    }`}>
+                                        {u.role}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 )}
             </main>
 
@@ -207,6 +250,8 @@ function AdminDashboard() {
                     onSave={handleSave}
                 />
             )}
+
+
         </div>
     );
 }
