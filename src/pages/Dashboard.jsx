@@ -215,7 +215,7 @@ const confirmBooking = async () => {
                                     <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
                                         <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {formatDate(trip.departure_time)}</span>
                                         {trip.plate_number && (
-                                            <span className="flex items-center gap-1"> {trip.plate_number}</span>
+                                            <span className="flex items-center gap-1"> Plate Number: {trip.plate_number}</span>
                                         )}
                                         <span className="font-semibold text-teal-700">TAG: ₦{Number(trip.fare).toLocaleString()}</span>
                                     </div>
